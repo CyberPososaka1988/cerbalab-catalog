@@ -1,0 +1,51 @@
+name: CERBALAB catalog export
+
+on:
+  push:
+    branches: [feature/catalog-scraper]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: "Optional page limit for diagnostics (blank = all pages)"
+        required: false
+        type: string
+  schedule:
+    - cron: "17 5 1 * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cerbalab-catalog-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Test parser
+        run: python -m unittest discover -s tests -v
+      - name: Export public catalog
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.max_pages }}" ]; then
+            python scraper.py --max-pages "${{ inputs.max_pages }}"
+          else
+            python scraper.py
+          fi
+      - name: Upload catalog files
+        uses: actions/upload-artifact@v4
+        with:
+          name: cerbalab-catalog-${{ github.run_number }}
+          path: data/
+          if-no-files-found: error
+          retention-days: 30
