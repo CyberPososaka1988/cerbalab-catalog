@@ -1,0 +1,24 @@
+{
+  "mode": "api_page",
+  "url": "https://example.org/wp-json/wp/v2/products",
+  "params": {
+    "per_page": 100
+  },
+  "pagination": {
+    "page_param": "page",
+    "start_page": 1
+  },
+  "items_path": "",
+  "fields": {
+    "id": "id",
+    "name": "name",
+    "url": "link"
+  },
+  "unique_key": "id",
+  "max_pages": 1000,
+  "delay_seconds": 1.0,
+  "timeout": 30,
+  "retries": 4,
+  "resume": true,
+  "output": "data/catalog"
+}
