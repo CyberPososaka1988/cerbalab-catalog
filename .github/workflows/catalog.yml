@@ -3,6 +3,8 @@ name: CERBALAB catalog export
 on:
   push:
     branches: [feature/catalog-scraper]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       max_pages:
